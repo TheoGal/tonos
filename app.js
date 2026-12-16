@@ -4,7 +4,7 @@ const $ = s => document.querySelector(s);
 
 /* ---------- defaults (edit here) ---------- */
 const DEF = { freq: 440, wave: 'sine', vol: -18, chan: 'both', a4: 440,
-              scopeRange: '- 12',   // scope top edge in dBFS ('0', '-6', … or 'auto' = fit to volume)
+              scopeRange: '-12',    // scope top edge in dBFS ('0', '-6', … or 'auto' = fit to volume)
               tb: '1' };         // scope time base: ms per division ('0.01' … '50'), or 'c3' = auto, 3 cycles
 const STORE = 'tonos-v1';
 const FMIN = 1, FMAX_UI = 20000;           // typed range
@@ -287,7 +287,22 @@ function measure(t) {
 const cv = $('#scope'), g = cv.getContext('2d');
 const css = getComputedStyle(document.documentElement);
 const C = k => css.getPropertyValue(k).trim();
-const COL = { trace: C('--trace'), edge: C('--edge'), muted: C('--muted'), bg: C('--panel'), num: C('--f-num') };
+const COL = {};
+function readColours() { Object.assign(COL, { trace: C('--trace'), edge: C('--edge'), muted: C('--muted'), bg: C('--panel'), num: C('--f-num') }); }
+readColours();
+
+/* ---------- theme ---------- */
+const bTheme = $('#bTheme');
+const isLight = () => document.documentElement.dataset.theme === 'light';
+function setTheme(light) {
+  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
+  document.querySelector('meta[name=theme-color]').content = light ? '#d2e3f5' : '#0a0d13';
+  bTheme.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+  try { localStorage.setItem('tonos-theme', light ? 'light' : 'dark'); } catch (e) {}
+  readColours();   // the scope redraws every frame with these
+}
+bTheme.onclick = () => setTheme(!isLight());
+bTheme.setAttribute('aria-label', isLight() ? 'Switch to dark theme' : 'Switch to light theme');
 let W = 0, H = 0, dpr = 1;
 
 function resize() {

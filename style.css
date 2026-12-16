@@ -1,4 +1,4 @@
-/* Tonos — sibling of Spektre: same instrument-screen tokens.
+/* Tonos - sibling of Spektre: same instrument-screen tokens.
    Layout: header + transport, readout strip, oscilloscope (fills), control panel */
 :root{
   --bg:#0a0d13;
@@ -10,9 +10,28 @@
   --trace:#ffb547;
   --hold:#7fd3ff;
   --warn:#ff7a66;
+  --ctl:#10151e;      /* buttons, readouts, control panel */
+  --inset:#0a0d13;    /* frequency box, menus, number fields */
+  --on-trace:#0a0d13; /* text on the lit Play button */
   --f-label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
   --f-num:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   color-scheme:dark;
+}
+/* light theme: same palette as Spektre */
+:root[data-theme="light"]{
+  --bg:#d2e3f5;
+  --panel:#ffffff;
+  --ctl:#f2f7fd;
+  --inset:#ffffff;
+  --on-trace:#ffffff;
+  --edge:#b8cce4;
+  --edge-hi:#90a8c8;
+  --fg:#1b2130;
+  --muted:#5f6b7e;
+  --trace:#b87000;
+  --hold:#1b86c4;
+  --warn:#d4432f;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -29,7 +48,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 var(--f-label);
 .brand span{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 
 button{font:600 13px/1 var(--f-label);letter-spacing:.07em;text-transform:uppercase;color:var(--fg);
-  background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:7px 10px;cursor:pointer;
+  background:var(--ctl);border:1px solid var(--edge);border-radius:4px;padding:7px 10px;cursor:pointer;
   display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation;user-select:none}
 button:hover{border-color:var(--edge-hi)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hold);outline-offset:2px}
@@ -37,13 +56,20 @@ button svg{width:12px;height:12px;fill:currentColor}
 
 .transport{display:flex;gap:6px}
 .transport button{padding:8px 14px;font-size:14px}
-.play[aria-pressed="true"]{background:var(--trace);border-color:var(--trace);color:var(--bg);box-shadow:0 0 14px color-mix(in srgb,var(--trace) 45%,transparent)}
+.play[aria-pressed="true"]{background:var(--trace);border-color:var(--trace);color:var(--on-trace);box-shadow:0 0 14px color-mix(in srgb,var(--trace) 45%,transparent)}
 .stop{color:var(--muted)}
+.theme{padding:0;width:34px;color:var(--fg)}
+.transport .theme{padding:0}
+.theme svg{width:16px;height:16px;stroke:currentColor}
+.theme:hover{color:var(--trace)}
+.theme .sun{display:none}
+:root[data-theme="light"] .theme .sun{display:block}
+:root[data-theme="light"] .theme .moon{display:none}
 
 /* readouts */
 .readouts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--edge);
   border:1px solid var(--edge);border-radius:6px;overflow:hidden}
-.ro{background:var(--panel);padding:5px 10px;min-width:0}
+.ro{background:var(--ctl);padding:5px 10px;min-width:0}
 .ro small{display:block;color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ro small i{font-style:normal;letter-spacing:.04em;text-transform:none;opacity:.8}
 .ro output{display:block;font:600 14px/1.3 var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -54,11 +80,11 @@ button svg{width:12px;height:12px;fill:currentColor}
 .scope canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* control panel */
-.panel{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--edge);border-radius:6px;padding:12px 14px}
+.panel{display:flex;flex-direction:column;gap:10px;background:var(--ctl);border:1px solid var(--edge);border-radius:6px;padding:12px 14px}
 
 .freqrow{display:flex;align-items:stretch;justify-content:center;gap:8px}
 .step{min-width:52px;font:600 16px/1 var(--f-num);letter-spacing:0;text-transform:none}
-.freqbox{display:flex;align-items:baseline;gap:8px;background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:2px 14px;min-width:0}
+.freqbox{display:flex;align-items:baseline;gap:8px;background:var(--inset);border:1px solid var(--edge);border-radius:4px;padding:2px 14px;min-width:0}
 .freqbox:focus-within{border-color:var(--trace)}
 .freqbox input{width:7.2ch;background:transparent;border:0;outline:0;color:var(--trace);text-align:right;
   font:600 38px/1.15 var(--f-num);font-variant-numeric:tabular-nums;padding:0}
@@ -81,7 +107,7 @@ input[type=range]{accent-color:var(--trace);width:100%;margin:0}
 .seg button svg{width:22px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .seg button[aria-checked="true"]{border-color:var(--trace);color:var(--trace);position:relative;z-index:1}
 
-select,.a4 input{font:12px var(--f-num);color:var(--fg);background:var(--bg);border:1px solid var(--edge);border-radius:4px;padding:6px 7px}
+select,.a4 input{font:12px var(--f-num);color:var(--fg);background:var(--inset);border:1px solid var(--edge);border-radius:4px;padding:6px 7px}
 .notepick{display:flex;gap:4px}
 .mini{padding:6px 8px;font:600 12px var(--f-num);letter-spacing:0;text-transform:none}
 .a4{display:flex;align-items:center;gap:6px}
